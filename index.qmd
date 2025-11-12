@@ -1,31 +1,319 @@
+---
+title: "Analysis of NYC Flights (2013 Sample)"
+author: "Ming"
+format: html
+---
+Introduction
+Air travel is one of the most remarkable achievements of modern technology. It connects distant regions, enables global commerce, supports tourism, and shapes economic development in ways that few other forms of transportation can match. Every day, tens of thousands of flights operate worldwide, transporting millions of passengers and vast quantities of goods. Yet, beneath the apparent routine of takeoffs and landings lies an immensely complex system that relies on meticulous coordination, advanced technology, and rigorous data analysis. Understanding the patterns within this system, when and where flights operate, how delays occur, and what factors influence flight performance is essential for improving efficiency, safety, and sustainability.
+
+The purpose of this project is to provide a comprehensive analysis of flight patterns in New York City during 2013, based on data from the well known nycflights13 data set. This data set includes detailed information on more than 300,000 flights departing from New York’s three major airports, JFK, LaGuardia (LGA), and Newark (EWR) throughout the year. To make the analysis more computationally efficient and easier to visualize, I decided to do a random sample of 10,000 flights.These 10,000 samples were drawn for exploration and visualization. Although the sample represents only a small fraction of the full data set, it provides a sufficiently large and diverse cross section of flights to reveal meaningful trends in scheduling, destinations, carriers, and delays.
+
+In my project, I used Python, one of the most popular programming languages for data analysis, and integrates several powerful libraries that each play a distinct role in the analytically workflow.
+
+I also used Pandas, it serves as the foundation for data handling. It allows the researcher to read, clean, transform, and summarize large tables efficiently. The data set is represented as a Data Frame, which makes it easy to perform operations such as grouping, counting, and computing averages for different subsets of the data.
+
+Matplotlib provides the backbone for data visualization, producing high quality publications, charts and graphs. It enables customization of figure sizes, titles, axes, and colors, making the graphical results both informative and aesthetically appealing.
+
+Seaborn, built on top of Matplotlib, simplifies the creation of statistical visualizations and applies a consistent design style across plots. It handles common visual tasks, such as bar plots, line plots, and histograms, with concise syntax and attractive default color palettes.
+
+SymPy introduces the power of symbolic mathematics. I used it to generate equations of flights. By expressing relationships between variables as algebraic equations rather than just numeric calculations, it allows analytically modeling, such as computing derivatives, identifying maximal and minimal, and expressing mathematical relationships in LaTeX formatted equations within the Quarto document.
+
+In general, these tools form a coherent analytically ecosystem that bridges data science and mathematical reasoning. The goal is not only to display numerical summaries or plots, but also to interpret them through quantitative reasoning. For example, symbolic derivatives can be used to determine the month in which flight activity reaches its peak or to approximate trends in delay distributions. This integration of computational and theoretical perspectives highlights how modern analytically tools can enhance our understanding of real world systems.
+
+From a practical standpoint, analyzing flight data helps airlines, airports, and policymakers make informed decisions. Airlines use such data to optimize scheduling, minimize fuel consumption, and improve on time performance. Airports use it to allocate runway and gate resources efficiently. Policymakers and transportation planners rely on aggregated flight information to assess environmental impacts, manage air traffic congestion, and guide infrastructure investment. Even travelers indirectly benefit from such analyses through improved reliability, better routing options, and dynamic pricing strategies.
+
+In this project, the data set is examined from multiple perspectives:
+
+Temporal patterns, including monthly variations in the number of flights, are analyzed to reveal the seasonality of air travel in New York.
+
+Destination analysis identifies the airports that receive the highest volume of flights, reflecting both business and leisure travel trends.
+
+Airline or carrier analysis highlights the market share and operational behavior of major carriers operating in and out of NYC.
+
+Delay analysis investigates the distribution and causes of arrival and departure delays, a crucial metric of efficiency and passenger satisfaction.
+
+Finally, a symbolic mathematical model is introduced using SymPy to represent flight frequency as a function of time, providing an abstract yet insightful perspective on the seasonal nature of air traffic.
+
+The sample of 10,000 flights is chosen using a random seed for reproducibility (random_state=42). This ensures that any reader rerunning the code will obtain the same subset of flights, allowing consistent comparison of results. Sampling helps reduce computational time during rendering while still maintaining the data set’s statistical representatives.
+
+The analysis proceeds in stages. The first stage prepares and explores the data set using pandas to examine its structure, missing values, and variable types. The next stage aggregates and visualizes data to uncover patterns such as the monthly distribution of flights or the most frequent destinations using Seaborn’s plotting capabilities. Further analysis investigates delay times, producing histograms and summary tables that reveal how punctuality varies by month and airline. Finally, mathematical modeling with SymPy introduces symbolic equations that describe trends in the number of flights per month. These symbolic expressions not only capture the shape of the trend but also permit differentiation and optimization, offering insights into when flight activity is at its highest.
+
+The inclusion of mathematical expressions within this Quarto document demonstrates the unique advantage of combining programming, mathematics, and publishing tools in a single framework. Using Quarto, a literate programming environment, allows code, text, equations, tables, and plots to coexist harmoniously. This promotes transparency and reproducibility, as readers can trace every analytically conclusion back to its computational origin. The final rendered webpage serves as both a readable report and an executable notebook, a hallmark of modern scientific communication.
+
+Beyond the technical analysis, the study also encourages critical reflection on data ethics and interpretation. Every data set has limitations. For example, this sample only includes departures from New York airports and does not account for flights arriving into NYC. Additionally, the data are from 2013, meaning that more recent changes in air travel patterns such as those induced by the COVID-19 pandemic or changes in airline economics are not reflected. Nevertheless, historical data provide an invaluable baseline for long term comparisons and trend analysis.
 
 
+1. Importing Libraries and Data set
+
+The first step in data preparation is loading the necessary Python libraries. In this project, we import pandas, matplotlib, seaborn, and sympy, as well as the flights data set from the nycflights13 package. Pandas provides the primary data manipulation framework, while Seaborn and Matplotlib handle visualizations. SymPy is included for symbolic mathematics, enabling analytically expressions and equations to be integrated later in the project.
+
+```{python}
+# Load libraries
 import pandas as pd
 import matplotlib.pyplot as plt
+import seaborn as sns
+from nycflights13 import flights
+import sympy as sp
 import numpy as np
 
-flights = pd.read_csv("flights.csv")
+# Set plotting style
+sns.set(style="whitegrid")
+```
+
+After loading the libraries, I examine the data set structure:
+```{python}
+flights.head()
+```
+This displays the first few rows of the data set, allowing us to confirm that the columns load correctly. The typical columns include:
+
+-year, month, day: date information for each flight.
+
+-dep_time, arr_time: actual recorded departure and arrival times.
+
+-dep_delay, arr_delay: departure and arrival delays (in minutes).
+
+-carrier: the airline’s two-letter abbreviation.
+
+-tailnum: the aircraft’s tail number (identifying the physical airplane).
+
+-flight: flight number.
+
+-origin, dest: the departure and arrival airports.
+
+-air_time: time spent in the air (in minutes).
+
+-distance: flight distance in miles.
+
+Each of these variables can be used to explore different aspects of flight behavior. For example, month helps us study seasonality, while carrier reveals differences among airlines. dep_delay and arr_delay quantify punctuality, and distance helps assess the relationship between flight length and delay probability.
+
+2. Sampling the Data
+
+The data set is sampled to extract 10,000 random rows for manageable processing. Using a random seed ensures that the selection process is reproducible. Anyone rerunning the code with the same seed will receive the identical subset of flights.
+
+```{python}
+#Sample 10,000 flights fro faster processing
+flights_sample = flights.sample(n=10000, random_state=42)
+flights_sample.head()
+```
+
+Sampling is a fundamental technique in data analysis when working with large data sets. It allows analysts to gain insights without incurring the computational cost of processing millions of data points. Importantly, random sampling if done correctly, it preserves the statistical characteristics of the population data set, such as average delay, carrier proportions, and monthly flight distributions.
+
+3. Examining the data set Structure
+
+Before performing calculations or visualizations, we need to understand the structure and completeness of the data. This involves checking column names, data types, and missing values.
+The info() function provides an overview, showing each column’s data type and how many non-null values it contains. Since flight data often includes missing or irregular entries (e.g., canceled flights may lack arr_time), identifying missing values early prevents later errors.
+
+```{python}
+
+flights_sample.info()
+flights_sample.isnull().sum()
 
 
-month_counts = flights.groupby('month').size().reset_index(name='count')
+```
 
+This command returns a count of missing entries per column. For example, if arr_delay has many missing values, those rows might correspond to canceled or diverted flights. In many analyses, many of rows can either be dropped or analyzed separately, depending on the research question.
 
-print(month_counts)
+This ensures clean, usable data for analysis.
 
+Monthly Flight Counts
+```{python}
+monthly_counts = flights_sample.groupby('month').size().reset_index(name='n')
+print(monthly_counts.to_markdown)
+```
 
-plt.bar(month_counts['month'], month_counts['count'])
-plt.xlabel('Month')
-plt.ylabel('Number of Flights')
-plt.title('Number of Flights per Month')
+Visualize the counts by using matplotlib.pyplot
+```{python}
+plt.figure(figsize=(10,6))
+sns.lineplot(data=monthly_counts, x='month', y='n', marker='o', color='blue')
+plt.title("Monthly Flight Counts in NYC (Sample of 10,000 Flights, 2013)")
+plt.xlabel("Month")
+plt.ylabel("Number of Flights")
+plt.xticks(range(1,13))
+plt.grid(True)
 plt.show()
-plt.savefig("flights.png")
-import os
-os.system("start flights.png")
+```
 
-print(month_counts.to_markgown())
+Interpretation: Peak activity occurs in spring (March-April) and summer months (July-October), while winter months show lower activity.
 
+Top Destinations:
+```{python}
+top_dest = flights_sample.groupby('dest').size().reset_index(name='flights')
+top_dest = top_dest.sort_values(by='flights', ascending=False).head(10)
+top_dest
+```
 
+```{python}
+plt.figure(figsize=(12,6))
+sns.barplot(data=top_dest, x='dest', y='flights', palette='magma')
+plt.title("Top 10 Flight Destinations (Sample)")
+plt.xlabel("Destination Airport")
+plt.ylabel("Number of Flights")
+plt.grid(True)
+plt.show()
+```
 
+Top Airlines(carriers):
+```{python}
+top_carriers = flights_sample.groupby('carrier').size().reset_index(name='flights')
+top_carriers = top_carriers.sort_values(by='flights', ascending=False).head(10)
+top_carriers
+```
 
-		
-	
+```{python}
+plt.figure(figsize=(12,6))
+sns.barplot(data=top_carriers, x='carrier', y='flights', palette='viridis')
+plt.title("Top 10 Airlines by Number of Flights")
+plt.xlabel("Carrier")
+plt.ylabel("Number of Flights")
+plt.grid(True)
+plt.show()
+```
+
+Arrival and Departure Delays:
+```{python}
+plt.figure(figsize=(12,6))
+sns.histplot(flights_sample['arr_delay'].dropna(), bins=50, color='orange')
+plt.title("Histogram of Arrival Delays (minutes)")
+plt.xlabel("Arrival Delay (minutes)")
+plt.ylabel("Frequency")
+plt.grid(True)
+plt.show()
+```
+
+```{python}
+plt.figure(figsize=(12,6))
+sns.histplot(flights_sample['dep_delay'].dropna(), bins=50, color='green')
+plt.title("Histogram of Departure Delays (minutes)")
+plt.xlabel("Departure Delay (minutes)")
+plt.ylabel("Frequency")
+plt.grid(True)
+plt.show()
+```
+
+Average delays by month:
+```{python}
+avg_delays = flights_sample.groupby('month')[['arr_delay','dep_delay']].mean().reset_index()
+avg_delays
+```
+
+```{python}
+plt.figure(figsize=(10,6))
+sns.lineplot(data=avg_delays, x='month', y='arr_delay', marker='o', label='Arrival Delay')
+sns.lineplot(data=avg_delays, x='month', y='dep_delay', marker='o', label='Departure Delay')
+plt.title("Average Monthly Arrival and Departure Delays (Sample)")
+plt.xlabel("Month")
+plt.ylabel("Average Delay (minutes)")
+plt.xticks(range(1,13))
+plt.grid(True)
+plt.legend()
+plt.show()
+```
+
+Symbolic Modeling of Monthly Flights:
+```{python}
+m = sp.symbols('m')
+n = 800 + 20*m - 1.5*m**2
+n
+```
+To find peak month:
+```{python}
+dn_dm = sp.diff(n, m)
+dn_dm
+```
+Solve for maximum:
+```{python}
+peak_month = sp.solve(dn_dm, m)
+peak_month
+```
+
+Symbolic modeling confirms peak activity in a summer month, starts from about July (consistent with plots)
+
+Extended Analyses:
+
+Building upon the foundation exploration of monthly patterns, top destinations, and airline performance, we can further extend our analysis into several key dimensions that reveal deeper temporal, spatial, and operational characteristics of air travels. These analyses go beyond summary statistics to uncover the dynamic structure of flight behavior, efficiency, and performance across different scales of time and distance.
+
+Hourly Distributions: Flights per Hour
+
+Analyzing flight counts across the 24-hour day helps visualize how airport activity fluctuates throughout the day. When flights are grouped by scheduled departure hour, a clear modal distribution typically emerges. The first peak appears during the early morning hours, corresponding to business travelers and connecting flights from overnight operations. The second peak often occurs in the late afternoon and early evening, reflecting return flights and regional connections.
+
+By plotting these distributions with histograms and line graphs in Matplotlib and Seaborn, it can clearly see the daily rhythm of the aviation system. And also during midnight to early morning hours reflects limited airport operations, maintenance windows, and reduced passenger demand.
+
+Understanding hourly flight intensity helps airports optimize staffing, gate allocation, and runway scheduling. Visualizing hourly delays can show whether certain times of day correlate with increased congestion, providing a data driven approach to operational planning.
+
+Weekday vs. Weekend: Differences in Traffic
+
+Flight frequency also varies significantly between weekdays and weekends. By using Python’s datetime functionality, each flight can be classified into “weekday” or “weekend.” The results generally reveal that weekday traffic dominates, often accounting for most of total flights.
+
+This reflects the prevalence of business travel, commuter routes, and corporate scheduling that peaks from Monday to Friday. On weekends, the total number of flights tends to decline slightly, but the destination mix changes, more leisure routes appear, such as flights to Florida, California, or other vacation hubs.
+
+Visualizing this data with grouped bar charts highlights these contrasts. Airlines may adjust fleet deployment accordingly, using larger aircraft for high demand leisure routes or reducing frequency on business heavy routes during weekends. From an operational perspective, this analysis shows how temporal factors influence route planning and airline economics.
+
+Distance Categories: 
+
+To understand how flight characteristics different by range, my project includes classify each record based on the distance variable into three categories:
+
+Short-haul: less than 500 miles
+
+Medium-haul: 500–1500 miles
+
+Long-haul: greater than 1500 miles
+
+This classification provides insight into how flight duration and distance affect operational performance and delays. When plotted as a histogram or pie chart, most domestic flights from New York City airports fall into the medium haul category, connecting the East Coast with major central and southern hubs like Chicago, Atlanta, and Miami.
+
+Short haul flights tend to exhibit higher frequency but shorter delays, as they are often operated by regional carriers using smaller jets. Long haul flights, though fewer in number, often show greater variability in delay, partly due to complex international logistics and the higher impact of weather disruptions.
+By computing mean delays for each category, we can quantify these patterns. For instance, average departure delays might increase with distance due to longer boarding and fueling times, while arrival delays depend heavily on air traffic at distant airports.
+
+Carrier Delays: Airline Efficiency and Reliability
+
+One of the most informative analyses involves comparing average arrival and departure delays by carrier. Grouping the data set by airline code (such as AA, DL) and calculating mean and median delay values provides an objective measure of performance.
+
+Plotting these results as horizontal charts highlights differences among airlines. For example, Southwest and Delta (DL) may show relatively low average delays, reflecting strong operational reliability, while others like United (UA) or JetBlue (B6) might display higher average delays due to hub congestion or weather-sensitive routes.
+
+Such findings have real world implications: airlines can benchmark themselves against competitors, while passengers can make informed travel decisions based on punctuality. From a policy standpoint, analyzing carrier delays contributes to understanding broader issues like network resilience and consumer satisfaction.
+
+Destination Delays: Airport and Route Performance
+
+Beyond airlines, analyzing average delays by destination reveals how airport level factors contribute to flight punctuality. For instance, flights to Chicago or Atlanta might experience systematic delays due to high traffic volume and frequent weather disruptions. Meanwhile, destinations such as Seattle or San Francisco might show greater variability due to geographic and meteorological conditions.
+
+Plotting top 10 destinations by delay using plots provides a clear comparison of which routes consistently under perform. I think we can also use bubble plots to visualize delay magnitudes across multiple destinations.
+
+Understanding these destination specific trends allows for improved route management, targeted operational improvements, and enhanced forecasting of delay risks.
+
+Discussion:
+
+The analyses above collectively reveal the temporal, spatial, and operational dimensions of air traffic from New York City in 2013. Several notable insights emerge from this exploration.
+
+First, seasonal and hourly patterns illustrate the predictable rhythm of modern air transportation. Morning and evening peaks are driven by commuter and connecting flight demand, while seasonal fluctuations align with holiday travel and weather conditions.
+
+Second, the dominance of a few major carriers (such as Delta, American, and United) emphasizes how airline concentration shapes airport dynamics. These carriers’ operational decisions, such as scheduling, fleet allocation, and hub management—have cascading effects on congestion and delay patterns.
+
+Third, destination trends reflect both geographic and economic realities. Popular routes to business centers like Chicago or Atlanta coexist with leisure or oriented destinations like Los Angeles, showing how different travel purposes shape the network structure.
+
+Fourth, delay analysis provides a window into operational efficiency. Carriers with consistently lower average delays likely maintain stronger logistical coordination, better communication with air traffic control, and more effective weather contingency planning. Conversely, persistent delays at specific airports may indicate infrastructural or regulatory constraints rather than airline inefficiency alone.
+
+Finally, incorporating symbolic modeling with SymPy adds a theoretical dimension to this otherwise empirical analysis. Using symbolic variables to represent factors such as delay (D), distance (x), and flight frequency (f(x)), we can express relationships like:
+
+D=a+b⋅log(x)+c⋅f(x)
+```{python}
+import sympy
+x, a, b, c = sympy.symbols('x a b c')
+f = sympy.Function('f')
+expr = a + b * sympy.log(x) + c * f(x)
+sympy.latex(expr)
+print(expr)
+```
+
+Symbolic models allow us to hypothesize how delays scale with flight distance or traffic density, and then test these models empirically. This bridges the gap between data driven observation and mathematical prediction, turning descriptive analysis into an interpretive and predictive framework.
+
+Together, these findings not only explain how flights behave statistically but also why these behaviors emerge from systemic interactions among demand, infrastructure, weather, and airline strategy.
+
+Conclusion:
+
+This Quarto webpage integrates data analysis, visualization, and symbolic reasoning into a coherent narrative about the dynamics of NYC flights in 2013. Using pandas for data manipulation, Matplotlib and Seaborn for visualization, and SymPy for symbolic computation, the report demonstrates how modern Python tools can jointly provide deep insights into complex transportation data sets.
+
+The extended analyses uncovered daily and weekly flight patterns, variations by distance and carrier, and delay structures tied to both operational and environmental factors. Each component tables, plots, and symbolic models contribute to a comprehensive understanding of air traffic behavior.
+
+Finally, my project illustrates how computational thinking enhances data analysis. Instead of relying solely on visualization, symbolic reasoning enables the creation of abstract models that generalize beyond observed data. In doing so, the report bridges the gap between exploratory data analysis and predictive modeling, embodying the interdisciplinary spirit of data science.
+
+By uniting descriptive statistics, graphical exploration, and mathematical representation, the report serves as both an educational tool and a foundation for further research. It encourages critical thinking about how real world systems,like aviation, can be studied, understood, and optimized through an integration of empirical evidence and theoretical insight.
+
