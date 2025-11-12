@@ -1,7 +1,9 @@
 ---
 title: "Analysis of NYC Flights (2013 Sample)"
 author: "Ming"
-format: html
+format:
+  html:
+      embed-resources: true
 ---
 Introduction
 Air travel is one of the most remarkable achievements of modern technology. It connects distant regions, enables global commerce, supports tourism, and shapes economic development in ways that few other forms of transportation can match. Every day, tens of thousands of flights operate worldwide, transporting millions of passengers and vast quantities of goods. Yet, beneath the apparent routine of takeoffs and landings lies an immensely complex system that relies on meticulous coordination, advanced technology, and rigorous data analysis. Understanding the patterns within this system, when and where flights operate, how delays occur, and what factors influence flight performance is essential for improving efficiency, safety, and sustainability.
